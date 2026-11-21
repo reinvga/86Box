@@ -74,6 +74,10 @@
 #define ROM_SPEA_MIRAGE_P64            "roms/video/s3/S3_764VL_SPEAMirageP64VL_ver5_03.BIN"
 #define ROM_NUMBER9_9FX                "roms/video/s3/s3_764.bin"
 #define ROM_PHOENIX_TRIO64             "roms/video/s3/86c764x1.bin"
+/* reinVGA: the clean ROM under a name of its own, so no vendor ROM can be loaded in its place */
+#define ROM_REIN_TRIO64                "roms/video/rein/86c764.vbi"
+/* reinVGA on the Trio64V+: its own image (with VBE/DDC), which the bios repo builds next to the Trio64's */
+#define ROM_REIN_TRIO64VPLUS           "roms/video/rein/86c765.vbi"
 #define ROM_EXPERTCOLOR_DSP3364P       "roms/video/s3/64V1506.ROM"
 #define ROM_DIAMOND_STEALTH64_764      "roms/video/s3/stealt64.bin"
 #define ROM_TRIO64V2_DX_VBE20          "roms/video/s3/86c775_2.bin"
@@ -173,6 +177,8 @@ enum {
     S3_ACER_TRIO64V2,
     S3_ASUS_TRIO64V2,
     S3_ELSAWIN1K_TRIO64V,
+    S3_REIN_TRIO64,
+    S3_REIN_TRIO64VPLUS,
     S3_USE_CONFIG_BIOS,
     S3_PC9821AP2,
     S3_PC9801_85
@@ -4026,6 +4032,7 @@ s3_in(uint16_t addr, void *priv)
                 if (((s3->card_type == S3_STB_POWERGRAPH_64_VIDEO) ||
                     (s3->card_type == S3_PHOENIX_TRIO64VPLUS) ||
                     (s3->card_type == S3_PHOENIX_TRIO64VPLUS_ONBOARD) ||
+                    (s3->card_type == S3_REIN_TRIO64VPLUS) ||
                     (s3->card_type == S3_CARDEX_TRIO64VPLUS) ||
                     (s3->card_type == S3_DIAMOND_TRIO64V) ||
                     (s3->card_type == S3_ELSAWIN1K_TRIO64V) ||
@@ -11573,6 +11580,14 @@ s3_init(const device_t *info)
             else
                 video_inform_card(&s3->svga.timing, &timing_s3_trio64_vlb, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
             break;
+        case S3_REIN_TRIO64:
+            bios_fn = ROM_REIN_TRIO64;
+            chip    = S3_TRIO64;
+            if (info->flags & DEVICE_PCI)
+                video_inform_card(&s3->svga.timing, &timing_s3_trio64_pci, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
+            else
+                video_inform_card(&s3->svga.timing, &timing_s3_trio64_vlb, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
+            break;
         case S3_SPEA_MIRAGE_P64:
             bios_fn = ROM_SPEA_MIRAGE_P64;
             chip    = S3_TRIO64;
@@ -11601,6 +11616,12 @@ s3_init(const device_t *info)
                 video_inform_card(&s3->svga.timing, &timing_s3_trio64_pci, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
             else
                 video_inform_card(&s3->svga.timing, &timing_s3_trio64_vlb, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
+            break;
+        case S3_REIN_TRIO64VPLUS:
+            /* reinVGA: the same clean ROM image on the Trio64V+, as 86c765.vbi */
+            bios_fn = ROM_REIN_TRIO64VPLUS;
+            chip    = S3_TRIO64V;
+            video_inform_card(&s3->svga.timing, &timing_s3_trio64_pci, VIDEO_FLAG_TYPE_SPECIAL, video_monitor_pending);
             break;
         case S3_PHOENIX_TRIO64VPLUS_ONBOARD:
             bios_fn = NULL;
@@ -12319,10 +12340,12 @@ s3_init(const device_t *info)
 
         case S3_PHOENIX_TRIO64:
         case S3_PHOENIX_TRIO64_ONBOARD:
+        case S3_REIN_TRIO64:
         case S3_EXPERTCOLOR_DSP3364P:
         case S3_STB_POWERGRAPH_64_VIDEO:
         case S3_PHOENIX_TRIO64VPLUS:
         case S3_PHOENIX_TRIO64VPLUS_ONBOARD:
+        case S3_REIN_TRIO64VPLUS:
         case S3_CARDEX_TRIO64VPLUS:
         case S3_DIAMOND_TRIO64V:
         case S3_ELSAWIN1K_TRIO64V:
@@ -13701,6 +13724,16 @@ static const device_config_t s3_trio64_pci_config[] = {
                 .flags         = 0,
                 .files         = { ROM_PHOENIX_TRIO64, "" }
             },
+            {
+                .name          = "reinVGA Trio64",
+                .internal_name = "rein_trio64_pci",
+                .bios_type     = BIOS_NORMAL,
+                .files_no      = 1,
+                .local         = S3_REIN_TRIO64,
+                .size          = 32768,
+                .flags         = 0,
+                .files         = { ROM_REIN_TRIO64, "" }
+            },
             { .files_no = 0 }
         },
     },
@@ -14100,6 +14133,16 @@ static const device_config_t s3_trio64vplus_pci_config[] = {
                 .size          = 32768,
                 .flags         = 0,
                 .files         = { ROM_PHOENIX_TRIO64VPLUS, "" }
+            },
+            {
+                .name          = "reinVGA Trio64V+",
+                .internal_name = "rein_trio64vplus_pci",
+                .bios_type     = BIOS_NORMAL,
+                .files_no      = 1,
+                .local         = S3_REIN_TRIO64VPLUS,
+                .size          = 32768,
+                .flags         = 0,
+                .files         = { ROM_REIN_TRIO64VPLUS, "" }
             },
             { .files_no = 0 }
         },
