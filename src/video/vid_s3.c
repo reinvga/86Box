@@ -73,6 +73,8 @@
 #define ROM_PHOENIX_TRIO64             "roms/video/s3/86c764x1.bin"
 /* reinVGA: the clean ROM under a name of its own, so no vendor ROM can be loaded in its place */
 #define ROM_REIN_TRIO64                "roms/video/rein/86c764p.vbi"
+/* reinVGA on the Trio64V+: the same image, under the name the bios repo builds for the 86C765 */
+#define ROM_REIN_TRIO64VPLUS           "roms/video/rein/86c765.vbi"
 #define ROM_EXPERTCOLOR_DSP3364P       "roms/video/s3/64V1506.ROM"
 #define ROM_DIAMOND_STEALTH64_764      "roms/video/s3/stealt64.bin"
 #define ROM_TRIO64V2_DX_VBE20          "roms/video/s3/86c775_2.bin"
@@ -10847,8 +10849,8 @@ s3_init(const device_t *info)
                 video_inform(VIDEO_FLAG_TYPE_SPECIAL, &timing_s3_trio64_vlb);
             break;
         case S3_REIN_TRIO64VPLUS:
-            /* reinVGA: the same clean ROM image on the Trio64V+ */
-            bios_fn = ROM_REIN_TRIO64;
+            /* reinVGA: the same clean ROM image on the Trio64V+, as 86c765.vbi */
+            bios_fn = ROM_REIN_TRIO64VPLUS;
             chip    = S3_TRIO64V;
             video_inform(VIDEO_FLAG_TYPE_SPECIAL, &timing_s3_trio64_pci);
             break;
@@ -13151,7 +13153,7 @@ static const device_config_t s3_trio64vplus_pci_config[] = {
                 .local         = S3_REIN_TRIO64VPLUS,
                 .size          = 32768,
                 .flags         = 0,
-                .files         = { ROM_REIN_TRIO64, "" }
+                .files         = { ROM_REIN_TRIO64VPLUS, "" }
             },
             { .files_no = 0 }
         },
