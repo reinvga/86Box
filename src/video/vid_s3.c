@@ -73,9 +73,9 @@
 #define ROM_NUMBER9_9FX                "roms/video/s3/s3_764.bin"
 #define ROM_PHOENIX_TRIO64             "roms/video/s3/86c764x1.bin"
 /* reinVGA: the clean ROM under a name of its own, so no vendor ROM can be loaded in its place */
-#define ROM_REIN_TRIO64                "roms/video/rein/86c764.vbi"
-/* reinVGA on the Trio64V+: the same image, under the name the bios repo builds for the 86C765 */
-#define ROM_REIN_TRIO64VPLUS           "roms/video/rein/86c765.vbi"
+#define ROM_REIN_TRIO64                "roms/video/rein/86c764_or_765.vbi"
+/* reinVGA on the Trio64V+: the same file, the one image the bios repo builds for both chips */
+#define ROM_REIN_TRIO64VPLUS           "roms/video/rein/86c764_or_765.vbi"
 #define ROM_EXPERTCOLOR_DSP3364P       "roms/video/s3/64V1506.ROM"
 #define ROM_DIAMOND_STEALTH64_764      "roms/video/s3/stealt64.bin"
 #define ROM_TRIO64V2_DX_VBE20          "roms/video/s3/86c775_2.bin"
