@@ -104,6 +104,9 @@ startup), `frames` (frames rendered) and `held`.
 | `text` | Text-mode screen via the BIOS data area: `mode`, `cols`, `rows`, `cursor` [row, col], and `chars`/`attrs` as one hex string per row (CP437). Fails in graphics modes. |
 | `memr <addr> <len> [<view>] [<width>]` | Read up to 65536 bytes of memory, anywhere in the 4 GB address space; `data` is hex. See [Memory views](#memory-views) for `view` and `width`. |
 | `memw <addr> <hex> [<view>] [<width>]` | Write bytes to memory. |
+| `int10 on\|off\|clear` | Trace the guest's INT 10h calls (the video BIOS), or stop. `clear` empties the trace and the counts. See [INT 10h trace](#int-10h-trace). |
+| `int10 read [<from> [<max>]]` | The traced calls from call number `from` (default 0, or the oldest still kept) on, at most `max`, oldest first, as hex `data` of 56-byte records. With `next` (the number the next call will get), `first` (the oldest kept), `start`, `count`, `lost` (calls asked for that were no longer kept), `pending` (calls not yet returned) and `recsize`. |
+| `int10 counts` | The calls per AH since `clear`, as `ah`, 256 numbers, with `next`. |
 | `ior <port> <width> [<count>]` | Read `count` (default 1) values of `width` bytes (1, 2 or 4) from `port` upward, as `IN` would; `values` is an array of numbers. |
 | `iow <port> <width> <value>...` | Write each value, `width` bytes, to the next port up, starting at `port`, as `OUT` would. |
 | `pcir <bus> <dev> <func> <reg> [<len> [<width>]]` | Read `len` bytes (default 4) of a PCI function's configuration space from `reg`, in configuration cycles of `width` bytes (default 1), straight from the function: the configuration mechanism and the guest's 0CF8h aren't touched. `data` is hex (FF where nothing answers); `present` says whether a card is at `bus`:`dev`. |
@@ -166,6 +169,40 @@ Over TCP, send the token first:
 $ 86Box --automation tcp:7086 --automation-token-file /tmp/86box.token &
 $ (echo "auth $(cat /tmp/86box.token)"; echo status) | socat - TCP:127.0.0.1:7086
 ```
+
+## INT 10h trace
+
+`int10 on` records every INT 10h instruction the guest runs, in real, V86 or
+protected mode, with the registers the caller gave: AX, BX, CX, DX, SI, DI, BP,
+ES, DS and its return address. When the processor is back at that return
+address with the caller's stack pointer, the call has returned (by `IRET` or
+`RETF 2`), and the registers returned are added. A call that never comes back,
+because the program left it another way, stays without them; at most 16 calls
+wait for their return at once, and a hard reset drops them. The calls a handler
+makes with `PUSHF` and `CALL FAR` instead of `INT` (a TSR passing a call on to
+the BIOS) are not seen. The returns are found by a check after each instruction
+while a call waits, in the interpreter: with the dynamic recompiler, an
+instruction run in a compiled block isn't checked.
+
+The last 65536 calls are kept. Read them with `int10 read`, from the `next` of
+the previous read, often enough not to lose any (the reply's `lost`). Each
+record, little-endian:
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | call number, from 0 at `int10 clear` |
+| 4 | 4 | emulated ms at the call (low 32 bits) |
+| 8 | 4 | emulated ms at the return |
+| 12 | 1 | mode: 0 real, 1 V86, 2 protected |
+| 13 | 1 | calls already waiting for their return (the nesting depth) |
+| 14 | 1 | 1 once returned: the registers returned and the flags are valid |
+| 15 | 1 | low byte of the flags returned (bit 0, CF) |
+| 16 | 20 | AX, BX, CX, DX, SI, DI, BP, ES, DS, the caller's CS, as given |
+| 36 | 2 | the caller's return IP |
+| 38 | 16 | AX, BX, CX, DX, SI, DI, BP, ES returned |
+| 54 | 2 | 0 |
+
+In protected mode the registers are their low 16 bits and CS is the selector.
 
 ## Serial ports
 
