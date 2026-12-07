@@ -1675,6 +1675,10 @@ extern int             machine_at_p6bat_init(const machine_t *);
 /* m_at_slot2.c */
 /* i440GX */
 #ifdef EMU_DEVICE_H
+extern const device_t  acerm21a_device;
+#endif
+extern int             machine_at_acerm21a_init(const machine_t *);
+#ifdef EMU_DEVICE_H
 extern const device_t  gxbm_device;
 #endif
 extern int             machine_at_gxbm_init(const machine_t *);
@@ -1690,6 +1694,10 @@ extern int             machine_at_s2dge_init(const machine_t *);
 extern int             machine_at_s370slm_init(const machine_t *);
 
 /* i440BX */
+#ifdef EMU_DEVICE_H
+extern const device_t  bp6_device;
+#endif
+extern int             machine_at_bp6_init(const machine_t *);
 extern int             machine_at_awo671r_init(const machine_t *);
 extern int             machine_at_ambx133_init(const machine_t *);
 extern int             machine_at_cubx_init(const machine_t *);

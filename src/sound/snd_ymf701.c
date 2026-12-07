@@ -68,6 +68,7 @@ typedef struct ymf701_t {
     uint8_t type;
 
     void *src_wss;
+    void *line_mon; /* the mixers playing the line in */
 
     uint8_t wss_config;
     uint8_t reg_enabled;
@@ -97,6 +98,20 @@ typedef struct ymf701_t {
 
     void *    log;  /* New logging system */
 } ymf701_t;
+
+/* Line In into the output mix, following the mixer CD audio follows: the
+   codec's line input (I18/I19) in WSS mode, the SB Pro mixer's line volume
+   (2Eh) and master in SB mode. */
+static void
+ymf701_line_gain(void *priv, double *l, double *r)
+{
+    const ymf701_t *ymf701 = (const ymf701_t *) priv;
+
+    if (ymf701->cur_wss_enabled)
+        ad1848_line_gain((void *) &ymf701->ad1848, l, r);
+    else
+        sb_line_gain_sbpro(ymf701->sb, l, r);
+}
 
 static void
 ymf701_filter_opl(void *priv, double *out_l, double *out_r)
@@ -325,8 +340,6 @@ ymf701_get_buffer(int32_t *buffer, uint16_t len, void *priv)
 {
     ymf701_t *ymf701 = (ymf701_t *) priv;
 
-    sound_source_set_rate(ymf701->src_wss, (ymf701->ad1848.enable && ymf701->ad1848.freq > 0) ? (double) ymf701->ad1848.freq : 0.0);
-
     /* wss part */
     ad1848_update(&ymf701->ad1848);
     for (int c = 0; c < len * 2; c += 2) {
@@ -540,7 +553,8 @@ ymf701_reg_read(uint16_t addr, void *priv)
                 temp = ymf701->index;
                 break;
             case 0xF87:
-                temp = ymf701->regs[ymf701->index];
+                if (ymf701->index < sizeof(ymf701->regs))
+                    temp = ymf701->regs[ymf701->index];
                 /* Only goes into phase 2 on data reads? */
                 ymf701->passwd_phase = 0x02;
                 ymf701_log(ymf701->log, "Passwd phase 2\n");
@@ -625,6 +639,7 @@ ymf701_init(const device_t *info)
     ymf701->src_wss      = sound_source_add_stream(I_NORMAL, ymf701_get_buffer, ymf701);
     sound_source_set_label(ymf701->src_wss, "WSS");
     ymf701->ad1848.clock = sound_source_get_pos_ptr(ymf701->src_wss);
+    ad1848_set_source(&ymf701->ad1848, ymf701->src_wss);
     ymf701->sb->src_snd   = sound_source_add_stream(I_NORMAL, ymf701_get_sbpro_buffer, ymf701);
     sound_source_set_label(ymf701->sb->src_snd, "Sound Blaster");
     ymf701->sb->dsp.clock = sound_source_get_pos_ptr(ymf701->sb->src_snd);
@@ -636,6 +651,8 @@ ymf701_init(const device_t *info)
         ymf701->sb->opl.set_clock(ymf701->sb->opl.priv, sound_source_get_pos_ptr(ymf701->sb->src_music));
     ad1848_set_cd_audio_channel(&ymf701->ad1848, AD1848_AUX1);
     sound_set_cd_audio_filter(ad1848_filter_cd_audio, &ymf701->ad1848);
+    ymf701->ad1848.line_reg = AD1848_LINE_IN; /* CD audio is on AUX1, the FM on AUX2 */
+    ymf701->line_mon        = sound_line_monitor_add(ymf701_line_gain, ymf701);
 
     ymf701->mpu = (mpu_t *) calloc(1, sizeof(mpu_t));
     mpu401_init(ymf701->mpu, ymf701->cur_mpu401_addr, ymf701->cur_mpu401_irq, M_UART, device_get_config_int("receive_input401"));
@@ -674,6 +691,7 @@ ymf701_close(void *priv)
     }
 
     sound_source_remove(ymf701->src_wss);
+    sound_line_monitor_remove(ymf701->line_mon);
     sb_close(ymf701->sb);
     free(ymf701->mpu);
     free(priv);

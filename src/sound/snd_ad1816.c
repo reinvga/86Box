@@ -112,6 +112,7 @@ typedef struct ad1816_t {
 
     const int *clock;
     void      *src_snd;
+    void      *line_mon; /* the mixers playing the line in */
     uint8_t playback_pos : 2;
     uint8_t rec_pos : 2;
     uint8_t enable;
@@ -185,6 +186,24 @@ ad1816_filter_cd_audio(int channel, double *buffer, void *priv)
     double       c      = ((*buffer  * cd_vol / 1.0) * master) / 65536.0;
 
     *buffer = c;
+}
+
+/* Line In into the output mix, following the mixer CD audio follows: with
+   the codec enabled its Line gain (18) and master (14), else the SB Pro
+   mixer's line volume (2Eh) and master. */
+static void
+ad1816_line_gain(void *priv, double *l, double *r)
+{
+    ad1816_t *ad1816 = (ad1816_t *) priv;
+
+    if (!ad1816->codec_enable) {
+        sb_line_gain_sbpro(ad1816->sb, l, r);
+        return;
+    }
+
+    ad1816_update_mastervol(ad1816);
+    *l = (ad1816->iregs[18] & 0x8000) ? 0.0 : ((ad1816_vols_5bits_aux_gain[(ad1816->iregs[18] >> 8) & 0x1f] / 65536.0) * ad1816->master_l);
+    *r = (ad1816->iregs[18] & 0x0080) ? 0.0 : ((ad1816_vols_5bits_aux_gain[ad1816->iregs[18] & 0x1f] / 65536.0) * ad1816->master_r);
 }
 
 static void
@@ -784,8 +803,6 @@ ad1816_get_buffer(int32_t *buffer, uint16_t len, void *priv)
 {
     ad1816_t *ad1816 = (ad1816_t *) priv;
 
-    sound_source_set_rate(ad1816->src_snd, (ad1816->enable && ad1816->freq > 0) ? (double) ad1816->freq : 0.0);
-
     /* Don't play audio if the DAC mute or chip powerdown bits are set */
     if ((ad1816->iregs[44] & 0x8000) || (ad1816->iregs[44] & 0x0008))
         return;
@@ -841,6 +858,10 @@ ad1816_updatefreq(ad1816_t *ad1816)
 
     ad1816->freq        = (int) trunc(freq);
     ad1816->timer_latch = (uint64_t) ((double) TIMER_USEC * (1000000.0 / (double) ad1816->freq));
+
+    /* Drivers set the rate before they start playback, so that the source
+       runs at it from the first sample on. */
+    sound_source_set_rate(ad1816->src_snd, (double) ad1816->freq);
 
     ad1816_log(ad1816->log, "AD1816: Frequency set to %f\n", freq);
 }
@@ -1302,6 +1323,7 @@ ad1816_init(UNUSED(const device_t *info))
     ad1816->src_snd         = sound_source_add_stream(I_NORMAL, ad1816_get_buffer, ad1816);
     sound_source_set_label(ad1816->src_snd, "WSS");
     ad1816->clock           = sound_source_get_pos_ptr(ad1816->src_snd);
+    sound_source_set_rate(ad1816->src_snd, (double) ad1816->freq);
     ad1816->sb->src_snd     = sound_source_add_stream(I_NORMAL, ad1816_get_sbpro_buffer, ad1816);
     sound_source_set_label(ad1816->sb->src_snd, "Sound Blaster");
     ad1816->sb->dsp.clock   = sound_source_get_pos_ptr(ad1816->sb->src_snd);
@@ -1313,6 +1335,7 @@ ad1816_init(UNUSED(const device_t *info))
 
     sound_set_cd_audio_filter(NULL, NULL); /* Seems to be necessary for the filter below to apply */
     sound_set_cd_audio_filter(sbpro_filter_cd_audio, ad1816->sb); /* Default SBPro mode CD audio filter */
+    ad1816->line_mon = sound_line_monitor_add(ad1816_line_gain, ad1816);
 
     ad1816->mpu = (mpu_t *) calloc(1, sizeof(mpu_t));
     mpu401_init(ad1816->mpu, ad1816->cur_mpu_addr, ad1816->cur_mpu_irq, M_UART, device_get_config_int("receive_input401"));
@@ -1428,6 +1451,7 @@ ad1816_close(void *priv)
     }
 
     sound_source_remove(ad1816->src_snd);
+    sound_line_monitor_remove(ad1816->line_mon);
     sb_close(ad1816->sb);
     free(ad1816->mpu);
     free(priv);

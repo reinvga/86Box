@@ -961,6 +961,9 @@ load_input_devices(void)
             keyboard_type = KEYBOARD_TYPE_PC_XT;
     }
 
+    p = ini_section_get_string(cat, "keyboard_repeat", NULL);
+    keyboard_repeat_mode = ((p != NULL) && !strcmp(p, "host")) ? KEYBOARD_REPEAT_HOST : KEYBOARD_REPEAT_EMULATED;
+
     p = ini_section_get_string(cat, "mouse_type", NULL);
     if (p != NULL) {
         mouse_type = mouse_get_from_internal_name(p);
@@ -1751,13 +1754,16 @@ load_storage_controllers(void)
     }
     ini_section_delete_var(cat, "hdc");
 
+    /* Apply the PC-98 card compatibility check after migrating legacy HDC keys. */
     for (int c = min; c < HDC_MAX; c++) {
         if (hdc_current[c] == -1) {
             if ((c == 0) && machine_has_flags(machine, MACHINE_HDC))
                 hdc_current[c] = 1;
             else
                 hdc_current[c] = 0;
-        }
+        } else if (hdc_current[c] > HDC_INTERNAL && IS_ARCH(machine, MACHINE_PC98) &&
+                   !device_is_valid(hdc_get_device(hdc_current[c]), machine))
+            hdc_current[c] = HDC_NONE;
     }
 
     p = ini_section_get_string(cat, "cdrom_interface", NULL);
@@ -4139,6 +4145,11 @@ save_input_devices(void)
     char          tmp2[32];
 
     ini_section_set_string(cat, "keyboard_type", keyboard_get_internal_name(keyboard_type));
+
+    if (keyboard_repeat_mode == KEYBOARD_REPEAT_HOST)
+        ini_section_set_string(cat, "keyboard_repeat", "host");
+    else
+        ini_section_delete_var(cat, "keyboard_repeat");
 
     ini_section_set_string(cat, "mouse_type", mouse_get_internal_name(mouse_type));
 

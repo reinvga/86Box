@@ -749,6 +749,9 @@ fdc_get_bit_rate(fdc_t *fdc)
 int
 fdc_get_bitcell_period(fdc_t *fdc)
 {
+    if (!fdc->mfm && (fdc->bit_rate > 1))
+        return (2000000 / (fdc->bit_rate / 2));
+
     return fdc->bitcell_period;
 }
 
@@ -2964,7 +2967,8 @@ void
 fdc_headercrcerror(fdc_t *fdc)
 {
     fdc_log("FDC error: Header CRC error\n");
-    fdc_error(fdc, 0x20, 0);
+    /* READ ID also sets No Data when the controller finds no valid ID. */
+    fdc_error(fdc, ((fdc->processed_cmd & 0x1f) == 0x0a) ? 0x24 : 0x20, 0);
 }
 
 void

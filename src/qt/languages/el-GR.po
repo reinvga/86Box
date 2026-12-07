@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-12-02 17:56+0000\n"
+"PO-Revision-Date: 2026-12-07 15:03+0000\n"
 "Last-Translator: DimMan88 <dimman88@hotmail.com>\n"
 "Language-Team: Greek <https://weblate.86box.net/projects/86box/86box/el/>\n"
 "Language: el-GR\n"
@@ -208,58 +208,73 @@ msgid "Disable pixel and line doubling"
 msgstr "Απενεργοποίηση διπλασιασμού pixel και γραμμών"
 
 msgid "Video capture card"
-msgstr ""
+msgstr "Κάρτα καταγραφής βίντεο"
 
 msgid "Video input"
-msgstr ""
+msgstr "Είσοδος βίντεο"
 
 msgid "Source:"
-msgstr ""
+msgstr "Πηγή:"
 
 msgid "Field standard:"
 msgstr ""
 
 msgid "RF channel:"
-msgstr ""
+msgstr "Κανάλι RF:"
 
 msgid "The channel TV tuners receive the video input on, as an RF modulator of the standard's region would output it, when no TV stations are set up."
 msgstr ""
 
-msgid "Image file:"
+msgid "Aspect ratio:"
+msgstr "Αναλογία εικόνας:"
+
+msgid "How pictures from images, video files and streams are fitted into the 4:3 video frame."
 msgstr ""
 
-msgid "Video file:"
+msgid "Letterbox"
 msgstr ""
+
+msgid "Stretch to 4:3"
+msgstr "Τέντωμα σε 4:3"
+
+msgid "Stretch to 16:9 with letterbox"
+msgstr ""
+
+msgid "Image file:"
+msgstr "Αρχείο εικόνας:"
+
+msgid "Video file:"
+msgstr "Αρχείο βίντεο:"
 
 msgid "Stream URL:"
 msgstr ""
 
 msgid "TV stations:"
-msgstr ""
+msgstr "Σταθμοί TV:"
 
 msgid "TV Stations…"
-msgstr ""
+msgstr "Σταθμοί TV…"
 
 msgid "Test pattern"
 msgstr ""
 
 msgid "Image"
-msgstr ""
+msgstr "Εικόνα"
 
 msgid "Local video"
-msgstr ""
+msgstr "Τοπικό βίντεο"
 
 msgid "Raw YUYV file"
 msgstr ""
 
 msgid "NTSC-Japan (NTSC-M-JP)"
-msgstr ""
+msgstr "NTSC-Japan (NTSC-M-JP)"
 
 msgid "%1 (%L2 fields/s)"
 msgstr ""
 
 msgid "Images"
-msgstr ""
+msgstr "Εικόνες"
 
 msgid "Virtual TV stations received by emulated TV tuners,\nsuch as the ones on the 3dfx Voodoo3 3500 TV and Bt848 cards."
 msgstr ""
@@ -271,6 +286,9 @@ msgid "Video files"
 msgstr ""
 
 msgid "Channel %1"
+msgstr ""
+
+msgid "Cable %1"
 msgstr ""
 
 msgid "TV Stations"
@@ -301,6 +319,9 @@ msgid "Select video file"
 msgstr ""
 
 msgid "Two stations are on %1. Give each station its own channel."
+msgstr ""
+
+msgid "%1 and %2 are on the same frequency. Give each station its own frequency."
 msgstr ""
 
 msgid "The station on %1 has nothing to broadcast. Choose its file, stream or image."
@@ -668,6 +689,15 @@ msgstr "Voodoo:"
 msgid "Keyboard:"
 msgstr "Πληκτρολόγιο:"
 
+msgid "Key repeat:"
+msgstr ""
+
+msgid "Whether held keys repeat as the emulated keyboard repeats them, on emulated time, or as the host's key repeat sends them."
+msgstr ""
+
+msgid "Emulated keyboard"
+msgstr ""
+
 msgid "Keyboard"
 msgstr "Πληκτρολόγιο"
 
@@ -779,7 +809,7 @@ msgstr ""
 msgid "Audio or video file"
 msgstr ""
 
-msgid "Stream URL (http://, https://, rtp://...)"
+msgid "Stream URL (http://, https://, rtp://…)"
 msgstr ""
 
 msgid "Audio of the video input set in the display settings"
@@ -1318,8 +1348,14 @@ msgstr "Άλλες συσκευές"
 msgid "Click to capture mouse"
 msgstr "Κλικ για αγκίστρωση ποντικιού"
 
+msgid "Click to capture input"
+msgstr ""
+
 msgid "Press %1 to release mouse"
 msgstr "Πατήστε %1 για απαγκίστρωση ποντικιού"
+
+msgid "Press %1 to release input"
+msgstr ""
 
 msgid "Press %1 or middle button to release mouse"
 msgstr "Πατήστε %1 ή το μεσαίο κουμπί για απαγκίστρωση ποντικιού"
@@ -5295,7 +5331,7 @@ msgid "&Use Host Floppy Drive"
 msgstr ""
 
 msgid "Drive not empty"
-msgstr ""
+msgstr "Ο οδηγός δεν είναι κενός"
 
 msgid "The drive must be empty to add a blank disc."
 msgstr ""
@@ -5328,19 +5364,19 @@ msgid "Second host bridge"
 msgstr ""
 
 msgid "AGP bridge"
-msgstr ""
+msgstr "Γέφυρα AGP"
 
 msgid "ISA/LPC bridge"
-msgstr ""
+msgstr "Γέφυρα ISA/LPC"
 
 msgid "Power management"
-msgstr ""
+msgstr "Διαχείριση ενέργειας"
 
 msgid "USB controller"
-msgstr ""
+msgstr "Ελεγκτής USB"
 
 msgid "AGP card"
-msgstr ""
+msgstr "Κάρτα AGP"
 
 msgid "Add-in card"
 msgstr ""
@@ -6023,7 +6059,7 @@ msgstr ""
 msgid "16-bit recording daughter card"
 msgstr ""
 
-msgid "IBM 5272 colour"
+msgid "IBM 5272 color"
 msgstr ""
 
 msgid "IBM 5151 monochrome"
@@ -6225,4 +6261,25 @@ msgid "A00 (Japanese)"
 msgstr ""
 
 msgid "A02 (European)"
+msgstr ""
+
+msgid "FM radio"
+msgstr ""
+
+msgid "Odd raster brightness (200-line mode)"
+msgstr ""
+
+msgid "0% (black)"
+msgstr ""
+
+msgid "25%"
+msgstr ""
+
+msgid "50%"
+msgstr ""
+
+msgid "75%"
+msgstr ""
+
+msgid "100%"
 msgstr ""
