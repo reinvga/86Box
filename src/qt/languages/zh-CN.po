@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-12-13 05:16+0000\n"
-"Last-Translator: BlueRain-debug <bluerain.debug@gmail.com>\n"
+"PO-Revision-Date: 2026-12-14 14:47+0000\n"
+"Last-Translator: Mika Zhang <3404433734@qq.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://weblate.86box.net/"
 "projects/86box/86box/zh_Hans/>\n"
 "Language: zh-CN\n"
@@ -846,13 +846,13 @@ msgid "CD-ROM controller:"
 msgstr "CD-ROM 控制器:"
 
 msgid "Mitsumi interface"
-msgstr "三美 (米苏米，Mitsumi) 接口"
+msgstr "Mitsumi 接口"
 
 msgid "MKE/Panasonic interface"
-msgstr "松下接口"
+msgstr "MKE/Panasonic 接口"
 
 msgid "MKE/Panasonic interface (Creative)"
-msgstr "松下接口 (创新科技)"
+msgstr "MKE/Panasonic 接口 (Creative)"
 
 msgid "IDE controller"
 msgstr "IDE 控制器"
@@ -926,11 +926,16 @@ msgstr "固件版本"
 msgid "DSP Version"
 msgstr "DSP 版本"
 
-msgid "&New…"
+#, fuzzy
+msgid "&Add new…"
 msgstr "新建(&N)…"
 
-msgid "&Existing…"
+#, fuzzy
+msgid "Add &existing…"
 msgstr "现有(&E)…"
+
+msgid "&Add…"
+msgstr ""
 
 msgid "&Remove"
 msgstr "移除(&R)"
@@ -1749,12 +1754,6 @@ msgstr "启动时初始化内存开关 (SW3)"
 msgid "Onboard FM sound (SW7)"
 msgstr "板载 FM 音源 (SW7)"
 
-msgid "Onboard 26K sound (SW7)"
-msgstr "板载 26K 声卡 (SW7)"
-
-msgid "Onboard: %1"
-msgstr "板载: %1"
-
 msgid "Floppy port switching (SW3-1)"
 msgstr "软驱端口切换 (SW3-1)"
 
@@ -1781,9 +1780,6 @@ msgstr "每次垂直回扫时触发 IRQ 2"
 
 msgid "Skip BIOS timer checks (CPU upgrades)"
 msgstr "跳过 BIOS 定时器检查 (处理器升级)"
-
-msgid "Override CPU type in BDA (0480h)"
-msgstr "覆写 BDA (0480h) 中的 CPU 类型信息"
 
 msgid "NEC PC-9801-27 SASI interface"
 msgstr "NEC PC-9801-27 SASI 卡"
@@ -6251,7 +6247,58 @@ msgstr ""
 msgid "%1x"
 msgstr ""
 
-msgid "&Properties…"
+msgid "&Properties"
+msgstr ""
+
+msgid "Data file: %1"
+msgstr ""
+
+msgid "Parent: %1"
+msgstr ""
+
+msgid "Host disk"
+msgstr ""
+
+msgid "%1 RPM"
+msgstr ""
+
+msgid "File path: %1"
+msgstr ""
+
+msgid "Model: %1"
+msgstr ""
+
+msgid "Speed: %1"
+msgstr ""
+
+msgid "Image format: %1"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "unlimited read"
+msgstr ""
+
+msgid "read"
+msgstr ""
+
+msgid "%1x read"
+msgstr ""
+
+msgid "%1x write"
+msgstr ""
+
+msgid "write"
+msgstr ""
+
+msgid "read/write"
+msgstr ""
+
+msgid "unlimited read/write"
+msgstr ""
+
+msgid "%1x read/write"
 msgstr ""
 
 msgid "CD-ROM drive properties"
