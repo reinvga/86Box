@@ -21,8 +21,8 @@ working clients in this repository show the patterns below end to end:
 Build with `-D AUTOMATION=ON`, then start 86Box with an endpoint:
 
 ```
-86Box --automation unix:/tmp/auto.sock --automation-hold
-86Box --automation tcp:12345 --automation-hold --automation-seed 109
+86Box --automation unix:/tmp/auto.sock --automation-hold --assume_copied_vm
+86Box --automation tcp:12345 --automation-hold --automation-seed 109 --assume_copied_vm
 ```
 
 - A **UNIX socket** (`unix:/path`, or a bare path) is created owner-only and
@@ -37,6 +37,15 @@ Build with `-D AUTOMATION=ON`, then start 86Box with an endpoint:
   accepted at a time.
 - `--automation-seed <n>` draws the emulator's random numbers (generated MACs,
   floppy weak bits) from a fixed seed, so runs repeat.
+- `--assume_copied_vm` (underscores, not hyphens) says the VM folder is a
+  **copy**: 86Box regenerates the VM's UUID and network MAC addresses instead
+  of stopping at the modal "This machine might have been moved or copied."
+  dialog. Without it, a copied VM waits on that dialog before it runs and
+  automation requests get no answer — so pass it whenever you drive a scratch
+  copy of a VM; the fresh UUID and MACs also keep the copy from clashing with
+  the original on the network. `--assume_moved_vm` is the sibling for a moved
+  folder: it regenerates only the UUID. Both are Qt-UI flags, handled before
+  the machine starts.
 
 The protocol is one command per line, one JSON reply per line. Every reply has
 `"ok": true` or `"ok": false` with an `"error"` string; most successful
@@ -114,7 +123,7 @@ for char in "vquake.exe -nosound":
     run(f"key down {code}"); run(f"key up {code}")
 run("key down 0x1C"); run("key up 0x1C")
 run("step 1000")
-run("screenshot vquake.png")             # path as given; relative to the emulator's working directory
+run("screenshot /tmp/vquake.png")         # use an absolute path, then read the PNG
 ```
 
 The same script reads PCI configuration with `pcir 0 <dev> 0 <reg> 4` to find
@@ -158,6 +167,27 @@ the reply's `lost` counts records that aged out of the 65536-record ring.
 `first` / `lost`, hex `data` of fixed-size records — so one reader can serve
 both. Memory-mapped registers (MMIO windows, PCI BARs) do not go through the
 port handlers and are not recorded.
+
+## Practical notes
+
+From driving scratch copies of a real VM over the socket:
+
+- **`memr`'s length is decimal.** The address takes C syntax
+  (`memr 0xC0000 32768`), but the length is read with `atoi`: `memr 0xC0000
+  0x8000` reads zero bytes and fails, although the reference says numbers
+  accept C syntax.
+- **Type slowly.** Key events are delivered 2 ms of emulated time apart, and
+  the BIOS keyboard buffer holds about 15 keys: a burst typed while the guest
+  is busy (a COPY, a program loading) overflows it and loses keys. Step about
+  33 ms of emulated time after each `key down` and each `key up`, type one
+  command and let it finish (`step` or `wait text`) before typing the next,
+  and check the echoed command line on the screen before trusting the result.
+- **`wait text` answers `"matched": false` on a timeout** — take a
+  `screenshot` (absolute path) and look at what the screen actually shows
+  before concluding the guest is stuck.
+- **DOS paths take one backslash** between parts (`c:\rein\tmp`); in Python
+  use a raw string so no layer of escaping doubles or drops it, and check the
+  echoed command line on the guest's screen.
 
 ## Where to look next
 
